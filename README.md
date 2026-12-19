@@ -2,7 +2,7 @@
 
 Publie https://coachneiram.fr, copie automatique de la vitrine [coachneiram/coachneiram.github.io](https://github.com/coachneiram/coachneiram.github.io).
 
-**On ne modifie pas le site ici.** Le site se modifie dans `coachneiram.github.io`. Ce dépôt le recopie toutes les 30 minutes, ou tout de suite par l'onglet Actions > « Publier coachneiram.fr » > Run workflow.
+**On ne modifie pas le site ici.** Le site se modifie dans `coachneiram.github.io`. Ce dépôt le recopie toutes les heures, ou tout de suite par l'onglet Actions > « Publier coachneiram.fr » > Run workflow.
 
 ## Pourquoi un dépôt à part
 

@@ -58,6 +58,11 @@ HTML
 rediriger "feu-vert.html"
 [ -f "$SRC/neiram/admin-retours.html" ] && rediriger "neiram/admin-retours.html"
 
+# Sitemap : Google ignore les adresses d'un autre domaine, on retire celles restées sur github.io.
+if [ -f "$OUT/sitemap.xml" ]; then
+  perl -0pi -e 's#\s*<url>(?:(?!</url>).)*?https://coachneiram\.github\.io(?:(?!</url>).)*?</url>##gs' "$OUT/sitemap.xml"
+fi
+
 # Domaine personnalisé (utile si la source de Pages repasse en branche).
 printf 'coachneiram.fr\n' > "$OUT/CNAME"
 
