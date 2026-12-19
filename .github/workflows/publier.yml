@@ -1,0 +1,58 @@
+name: Publier coachneiram.fr
+
+# Copie la vitrine coachneiram/coachneiram.github.io (dépôt public) et la publie
+# sur https://coachneiram.fr. Toutes les heures, à chaque modification de
+# ce dépôt, ou à la demande (onglet Actions > Run workflow).
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Ce dépôt
+        uses: actions/checkout@v4
+      - name: Vitrine source
+        uses: actions/checkout@v4
+        with:
+          repository: coachneiram/coachneiram.github.io
+          path: source
+      - name: Préparer la copie
+        run: bash outils/preparer.sh source _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+      # GitHub désactive les tâches planifiées d'un dépôt public sans commit depuis
+      # 60 jours : un commit de suivi est ajouté dès que le dernier a plus de 30 jours.
+      - name: Garder la tâche planifiée active
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --depth=1 origin main
+          dernier=$(git log -1 --format=%ct origin/main)
+          if [ $(( $(date -u +%s) - dernier )) -gt $(( 30 * 86400 )) ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > outils/derniere-synchro.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add outils/derniere-synchro.txt
+            git commit -m "Suivi de la publication automatique [skip ci]"
+            git push origin HEAD:main
+          fi
