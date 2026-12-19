@@ -27,7 +27,8 @@ tar -C "$SRC" \
   -cf - . | tar -C "$OUT" -xf -
 
 # Réécriture des adresses absolues dans les fichiers texte.
-find "$OUT" -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' -o -name '*.js' \
+# Les CGV Feu Vert (versions contractuelles datées) ne sont jamais réécrites.
+find "$OUT" -type f ! -name 'cgv-feu-vert*' \( -name '*.html' -o -name '*.xml' -o -name '*.txt' -o -name '*.js' \
   -o -name '*.json' -o -name '*.webmanifest' -o -name '*.css' \) -print0 |
   xargs -0 perl -pi -e '
     s#https://coachneiram\.github\.io/(?!coach-neiram-app|feu-vert\.html|feu-vert/|neiram/admin-retours)#https://coachneiram.fr/#g;
@@ -67,7 +68,7 @@ fi
 printf 'coachneiram.fr\n' > "$OUT/CNAME"
 
 # Contrôles : plus aucune adresse github.io hors des exceptions prévues.
-restes=$(grep -rnoE 'https://coachneiram\.github\.io[^"'"'"' <)]*' "$OUT" \
+restes=$(grep -rnoE --exclude='cgv-feu-vert*' 'https://coachneiram\.github\.io[^"'"'"' <)]*' "$OUT" \
   | grep -vE 'coachneiram\.github\.io/(coach-neiram-app|feu-vert\.html|feu-vert/|neiram/admin-retours)' || true)
 if [ -n "$restes" ]; then
   echo "Adresses github.io non prévues :"; echo "$restes"; exit 1
